@@ -50,18 +50,23 @@ namespace Building33MockApi
             });
             builder.Services.AddSingleton<ICacheHandler, RedisCacheHandler>();
 
+            var buildingNumber = builder.Configuration["Building:Number"];
+            if (buildingNumber is not ("31" or "32" or "33"))
+            {
+                throw new Exception("Building:Number must be 31, 32, or 33.");
+            }
 
+            var building = new BuildingOptions(buildingNumber);
+            builder.WebHost.UseUrls(building.Urls);
+            builder.Services.AddSingleton(building);
             builder.Services.AddScoped<MessageService>();
 
-            builder.Services.AddGrpc().AddJsonTranscoding();
-            builder.Services.AddGrpcReflection();
-            builder.Services.AddGrpcSwagger();
             builder.Services.AddControllers();
             builder.Services.AddRazorPages();
 
             builder.Services.AddSwaggerGen(c =>
             {
-                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "Building 33 Mock Api", Version = "v1" });
+                c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = $"Building {building.Number} API", Version = "v1" });
             });
 
             builder.Services.AddCors(options =>
@@ -80,10 +85,7 @@ namespace Building33MockApi
             app.UseSwaggerUI();
             //}
             app.UseCors("AllowAll");
-            app.MapGrpcService<GrpcMessageService>();
-            //app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909");
             app.MapSwagger();
-            app.MapGrpcReflectionService();
             app.MapRazorPages();
             app.MapControllers();
 

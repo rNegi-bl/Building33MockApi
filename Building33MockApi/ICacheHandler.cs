@@ -8,5 +8,5 @@ public interface ICacheHandler : IDisposable
     Task<string?> StringGetAsync(string key);
     Task StringDeleteAsync(string key);
     Task<bool> StringExistsAsync(string key);
-    IEnumerable<RedisKey> StringGetAll();
+    IEnumerable<RedisKey> StringGetAll(string pattern);
 }

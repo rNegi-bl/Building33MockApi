@@ -35,9 +35,9 @@ public class RedisCacheHandler : ICacheHandler
         return await _redisDbProvider.database.StringGetAsync(key).ConfigureAwait(false);
     }
 
-    public IEnumerable<RedisKey> StringGetAll()
+    public IEnumerable<RedisKey> StringGetAll(string pattern)
     {
-        return _redisDbProvider.server.Keys();
+        return _redisDbProvider.server.Keys(pattern: pattern);
     }
 
     public async Task<bool> StringSetAsync(string key, string value, TimeSpan? expiry = null)

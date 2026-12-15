@@ -1,41 +1,95 @@
 ﻿@page
 @model Building33MockApi.Pages.MessagesModel
-@{
-       
-            <h1>Building 33 Mock Api Messages</h1>
-            @if (Model.Messages.Count > 0)
-            {
-                <div class="tbl-header">
-                    <table cellpadding="0" cellspacing="0" border="0">
-                        <thead>
-                            <tr>
-                                <th>Time</th>
-                                <th>Message</th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
-                <div class="tbl-content">
-                    <table cellpadding="0" cellspacing="0" border="0">
-                        <colgroup>
-                            <col class="twenty" />
-                            <col class="eighty" />
-                        </colgroup>
-                        <tbody>
-                            
-                            @foreach (var message in Model.Messages.OrderByDescending(m => m.Key))
-                            {
-                                <tr>
-                                    <td>@message.Key</td>
-                                    <td>@message.Value</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+
+<meta http-equiv="refresh" content="2" />
+<h1>Building @Model.BuildingNumber</h1>
+<div id="message-list">
+    @if (Model.Messages.Count > 0)
+    {
+        <div class="tbl-header">
+            <table cellpadding="0" cellspacing="0" border="0">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="tbl-content">
+            <table cellpadding="0" cellspacing="0" border="0">
+                <colgroup>
+                    <col class="twenty" />
+                    <col class="eighty" />
+                </colgroup>
+                <tbody>
+                    @foreach (var message in Model.Messages.OrderByDescending(m => m.Key))
+                    {
+                        <tr>
+                            <td>@message.Key</td>
+                            <td>@message.Value</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p>No messages received</p>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function text(value) {
+            var node = document.createElement("td");
+            node.textContent = value ?? "";
+            return node;
+        }
+
+        function renderMessages(messages) {
+            var list = document.getElementById("message-list");
+            list.replaceChildren();
+            if (!messages.length) {
+                var empty = document.createElement("p");
+                empty.textContent = "No messages received";
+                list.appendChild(empty);
+                return;
             }
-            else
-            {
-                <p>No messages received</p>
+
+            var header = document.createElement("div");
+            header.className = "tbl-header";
+            header.innerHTML = "<table cellpadding='0' cellspacing='0' border='0'><thead><tr><th>Time</th><th>Message</th></tr></thead></table>";
+
+            var content = document.createElement("div");
+            content.className = "tbl-content";
+            var table = document.createElement("table");
+            table.setAttribute("cellpadding", "0");
+            table.setAttribute("cellspacing", "0");
+            table.setAttribute("border", "0");
+            table.innerHTML = "<colgroup><col class='twenty' /><col class='eighty' /></colgroup>";
+            var body = document.createElement("tbody");
+            messages.forEach(function (item) {
+                var row = document.createElement("tr");
+                row.appendChild(text(item.time));
+                row.appendChild(text(item.message));
+                body.appendChild(row);
+            });
+            table.appendChild(body);
+            content.appendChild(table);
+            list.appendChild(header);
+            list.appendChild(content);
+        }
+
+        async function refreshMessages() {
+            var response = await fetch("?handler=List", { cache: "no-store" });
+            if (!response.ok) {
+                return;
             }
+            renderMessages(await response.json());
+        }
+
+        setInterval(refreshMessages, 2000);
+    </script>
 }
