@@ -57,9 +57,13 @@ namespace Building33MockApi
             }
 
             var building = new BuildingOptions(buildingNumber);
-            builder.WebHost.UseUrls(building.Urls);
+            if (string.Equals(Environment.GetEnvironmentVariable("BUILDING_USE_LOCAL_URLS"), "true", StringComparison.OrdinalIgnoreCase))
+            {
+                builder.WebHost.UseUrls(building.Urls);
+            }
             builder.Services.AddSingleton(building);
             builder.Services.AddScoped<MessageService>();
+            builder.Services.AddHostedService<BuildingSubscriptionWorker>();
 
             builder.Services.AddControllers();
             builder.Services.AddRazorPages();
